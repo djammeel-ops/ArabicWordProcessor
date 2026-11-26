@@ -1,0 +1,10 @@
+{
+  "name": "معالج النصوص - وورد عربي",
+  "short_name": "وورد عربي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef2f7",
+  "theme_color": "#1e40af"
+}
