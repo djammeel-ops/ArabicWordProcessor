@@ -2069,41 +2069,52 @@
             compress: true
           });
 
+          let outputPageCount = 0;
           for (let p = 0; p < pagesHtml.length; p++) {
-            const pct = 30 + Math.round(((p + 1) / pagesHtml.length) * 65);
-            setOverlay(true, 'جاري تصوير الصفحة ' + (p + 1) + ' من ' + pagesHtml.length + '...', pct);
+            const pct = 30 + Math.round(((p + 1) / pagesHtml.length) * 60);
+            setOverlay(true, 'جاري تجهيز جزء الصفحة ' + (p + 1) + ' من ' + pagesHtml.length + '...', pct);
 
             sandbox.innerHTML = '';
-            sandbox.style.height = pageHpx + 'px';
-            sandbox.style.overflow = 'hidden';
+            sandbox.style.height = 'auto';
+            sandbox.style.overflow = 'visible';
             pagesHtml[p].forEach(b => sandbox.appendChild(b.cloneNode(true)));
             applyPdfContentStyles(sandbox);
 
-            // Wait for embedded images
             const imgs = Array.from(sandbox.querySelectorAll('img'));
             await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
               img.onload = res; img.onerror = res;
             })));
-
             await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
+            const captureHeight = Math.max(sandbox.scrollHeight, pageHpx);
             const canvas = await window.html2canvas(sandbox, {
               scale,
               useCORS: true,
               allowTaint: false,
               backgroundColor: '#ffffff',
               width: pageWpx,
-              height: pageHpx,
+              height: captureHeight,
               windowWidth: pageWpx,
-              windowHeight: pageHpx,
+              windowHeight: captureHeight,
               scrollX: 0,
               scrollY: 0,
               logging: false
             });
 
-            const imgData = canvas.toDataURL('image/jpeg', 0.94);
-            if (p > 0) pdf.addPage('a4', orientation);
-            pdf.addImage(imgData, 'JPEG', 0, 0, pageWmm, pageHmm, undefined, 'FAST');
+            // Slice unusually tall content into consecutive A4 pages instead of clipping it.
+            const sliceHeight = Math.max(1, Math.round(pageHpx * scale));
+            for (let y = 0; y < canvas.height; y += sliceHeight) {
+              const part = document.createElement('canvas');
+              part.width = canvas.width;
+              part.height = Math.min(sliceHeight, canvas.height - y);
+              const ctx = part.getContext('2d');
+              ctx.drawImage(canvas, 0, y, canvas.width, part.height, 0, 0, canvas.width, part.height);
+              const imgData = part.toDataURL('image/jpeg', 0.94);
+              if (outputPageCount > 0) pdf.addPage('a4', orientation);
+              const partHeightMm = part.height / (scale * pxPerMm);
+              pdf.addImage(imgData, 'JPEG', 0, 0, pageWmm, partHeightMm, undefined, 'FAST');
+              outputPageCount++;
+            }
           }
 
           setOverlay(true, 'جاري حفظ الملف النهائي...', 98);
@@ -2127,7 +2138,7 @@
           setTimeout(() => a.remove(), 500);
 
           setOverlay(false);
-          showToast('تم إنشاء ملف PDF بنجاح (' + pagesHtml.length + ' صفحة)');
+          showToast('تم إنشاء ملف PDF بنجاح (' + outputPageCount + ' صفحة)');
         } catch (err) {
           console.error(err);
           setOverlay(false);
