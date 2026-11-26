@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#1e40af" />
+  <title>معالج النصوص - وورد عربي</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --border: #d8e0ea;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Cairo', 'IBM Plex Sans Arabic', 'Tajawal', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 30;
+    }
+
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 15px;
+      padding-left: 6px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .doc-title-input {
+      border: 1px solid transparent;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      width: 190px;
+      transition: border-color .15s, background .15s;
+    }
+    .doc-title-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    .btn-icon {
+      padding: 6px 9px;
+      min-width: 34px;
+    }
+    .btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Dropdown */
+    .dropdown { position: relative; }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 225px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 60;
+    }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      text-align: right;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--primary-soft); color: var(--primary); }
+    .dropdown-item small { color: var(--muted); font-weight: 500; font-size: 11px; }
+
+    /* Formatting Toolbar */
+    .toolbar {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      z-index: 25;
+    }
+    .toolbar-sep {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+    .tool-select {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .tool-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 8px;
+      min-width: 31px;
+      height: 31px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tool-btn:hover { background: #e2e8f0; }
+    .color-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 7px;
+      padding: 2px 6px;
+      height: 31px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .color-wrap input[type="color"] {
+      border: none;
+      background: none;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    /* Search & Replace Bar */
+    .find-bar {
+      display: none;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 24;
+    }
+    .find-bar.open { display: flex; }
+    .find-input {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      width: 170px;
+    }
+
+    /* Reading Toolbar */
+    .reading-bar {
+      display: none;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 8px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 28;
+    }
+    .reading-bar.open { display: flex; }
+    .reading-bar .btn {
+      background: #334155;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+    .reading-bar .btn:hover { background: #475569; }
+    .reading-bar .btn.active { background: var(--primary); border-color: #60a5fa; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      overflow: auto;
+      padding: 26px 16px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      transition: background .2s ease;
+    }
+    .workspace.drag-over::after {
+      content: 'أفلت ملف Word (.docx) أو PDF أو نص هنا لفتحه مباشرة';
+      position: fixed;
+      inset: 16px;
+      background: rgba(30, 64, 175, 0.9);
+      color: #fff;
+      border: 3px dashed #fff;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .page-wrapper {
+      transform-origin: top center;
+      transition: transform .15s ease;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 22mm 20mm;
+      box-shadow: var(--shadow);
+      border-radius: 4px;
+      outline: none;
+      line-height: 1.85;
+      font-size: 16px;
+      font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      letter-spacing: 0 !important;
+    }
+
+    .page h1 { font-size: 26px; margin: 0.5em 0 0.35em; color: #0f172a; }
+    .page h2 { font-size: 21px; margin: 0.5em 0 0.3em; color: #1e293b; }
+    .page h3 { font-size: 18px; margin: 0.45em 0 0.25em; color: #334155; }
+    .page p { margin: 0 0 0.7em; }
+    .page blockquote {
+      border-right: 4px solid var(--primary);
+      margin: 0.8em 0;
+      padding: 8px 14px;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 6px;
+    }
+    .page table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      table-layout: auto;
+    }
+    .page th, .page td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      min-width: 40px;
+      vertical-align: top;
+    }
+    .page th { background: #f1f5f9; font-weight: 700; }
+    .page img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 10px auto;
+      border-radius: 4px;
+    }
+    .page hr {
+      border: none;
+      border-top: 1px solid #cbd5e1;
+      margin: 16px 0;
+    }
+    .page .pdf-page-break {
+      border-top: 2px dashed #cbd5e1;
+      margin: 18px 0;
+      padding-top: 6px;
+      color: #64748b;
+      font-size: 12px;
+      text-align: center;
+      user-select: none;
+    }
+
+    /* Reading themes */
+    body.reading-mode .toolbar,
+    body.reading-mode .find-bar { display: none !important; }
+    body.reading-mode .workspace { padding-top: 24px; }
+    body.reading-mode.theme-sepia .workspace { background: #e8dcc8; }
+    body.reading-mode.theme-sepia .page { background: #fbf4e4; color: #3b2f21; }
+    body.reading-mode.theme-dark .workspace { background: #0f172a; }
+    body.reading-mode.theme-dark .page { background: #1e293b; color: #e2e8f0; }
+    body.reading-mode.theme-dark .page h1,
+    body.reading-mode.theme-dark .page h2,
+    body.reading-mode.theme-dark .page h3 { color: #f8fafc; }
+    body.reading-mode.theme-dark .page blockquote { background: #0f172a; color: #cbd5e1; }
+    body.reading-mode.theme-dark .page th { background: #334155; color: #f8fafc; }
+    body.reading-mode.theme-dark .page td,
+    body.reading-mode.theme-dark .page th { border-color: #475569; }
+
+    /* Status Bar */
+    .statusbar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      z-index: 25;
+    }
+    .status-items {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .zoom-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zoom-ctrl input[type="range"] { width: 95px; accent-color: var(--primary); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 490px;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      animation: popIn .15s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .modal-close:hover { background: #e2e8f0; }
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 72vh;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .field input, .field select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .radio-card:hover { background: #f8fafc; border-color: #93c5fd; }
+    .radio-card input { margin-top: 4px; accent-color: var(--primary); }
+    .radio-card small { display: block; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .progress-wrap.open { display: flex; }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width .2s ease;
+    }
+    .export-ready-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 12px;
+      color: #166534;
+      font-size: 13px;
+    }
+    .export-ready-box.open { display: flex; }
+    .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Fullscreen PDF capture overlay */
+    .pdf-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 20px;
+    }
+    .pdf-overlay.open { display: flex; }
+    .pdf-overlay-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 22px 24px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 48px;
+      left: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all .2s ease;
+      z-index: 12000;
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .page {
+        width: 100%;
+        min-height: 75vh;
+        padding: 20px 16px;
+      }
+      .page-wrapper { width: 100%; }
+      .doc-title-input { width: 140px; }
+    }
+
+    /* Clean Print Styles */
+    @media print {
+      @page { size: A4; margin: 16mm; }
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+      .topbar, .toolbar, .find-bar, .reading-bar, .statusbar,
+      .modal-backdrop, .pdf-overlay, .toast {
+        display: none !important;
+      }
+      .app-shell, .workspace, .page-wrapper {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        transform: none !important;
+        background: #fff !important;
+      }
+      .page {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .page .pdf-page-break { page-break-before: always; border: none; color: transparent; margin: 0; padding: 0; height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="brand">
+          <div class="brand-icon">و</div>
+          <span>وورد عربي</span>
+        </div>
+        <button class="btn btn-icon" id="undoTopBtn" title="تراجع (Ctrl+Z)">↶</button>
+        <button class="btn btn-icon" id="redoTopBtn" title="إعادة (Ctrl+Y)">↷</button>
+        <input type="text" id="docTitle" class="doc-title-input" value="مستند جديد" aria-label="اسم المستند" />
+      </div>
+
+      <div class="topbar-group">
+        <button class="btn" id="newBtn" title="مستند جديد">جديد</button>
+        <button class="btn" id="openBtn" title="فتح ملف docx / pdf / html / txt">فتح ملف</button>
+        <input type="file" id="fileInput" accept=".docx,.doc,.pdf,.html,.htm,.txt" hidden />
+
+        <div class="dropdown">
+          <button class="btn btn-primary" id="exportMenuBtn">حفظ / تصدير ▾</button>
+          <div class="dropdown-menu" id="exportMenu">
+            <button class="dropdown-item" data-export="docx"><span>حفظ بصيغة Word</span><small>.docx</small></button>
+            <button class="dropdown-item" data-export="pdf"><span>تصدير إلى PDF</span><small>.pdf</small></button>
+            <button class="dropdown-item" data-export="print-pdf"><span>PDF متجهي عبر الطباعة</span><small>قابل للنسخ</small></button>
+            <button class="dropdown-item" data-export="html"><span>صفحة ويب</span><small>.html</small></button>
+            <button class="dropdown-item" data-export="txt"><span>نص عادي</span><small>.txt</small></button>
+          </div>
+        </div>
+
+        <button class="btn" id="quickPdfBtn" title="تصدير سريع إلى PDF">تصدير PDF</button>
+        <button class="btn" id="findToggleBtn" title="بحث واستبدال (Ctrl+F)">بحث</button>
+        <button class="btn" id="readModeBtn" title="وضع القراءة المريح">وضع القراءة</button>
+        <button class="btn" id="printBtn" title="طباعة (Ctrl+P)">طباعة</button>
+      </div>
+    </header>
+
+    <!-- Reading Mode Bar -->
+    <div class="reading-bar" id="readingBar">
+      <div class="topbar-group">
+        <strong>وضع القراءة</strong>
+        <button class="btn active" data-theme="light">أبيض</button>
+        <button class="btn" data-theme="sepia">سيبيا</button>
+        <button class="btn" data-theme="dark">ليلي</button>
+        <button class="btn" id="readFontDec" title="تصغير الخط">أ-</button>
+        <button class="btn" id="readFontInc" title="تكبير الخط">أ+</button>
+      </div>
+      <div class="topbar-group">
+        <button class="btn" id="ttsPlayBtn">▶ استماع</button>
+        <button class="btn" id="ttsPauseBtn">⏸ مؤقت</button>
+        <button class="btn" id="ttsStopBtn">⏹ إيقاف</button>
+        <select id="ttsRate" class="tool-select" title="سرعة القراءة">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+        </select>
+        <button class="btn btn-primary" id="exitReadModeBtn">العودة للتحرير</button>
+      </div>
+    </div>
+
+    <!-- Formatting Toolbar -->
+    <div class="toolbar" id="toolbar">
+      <select class="tool-select" id="fontFamilySel" title="نوع الخط">
+        <option value="'Cairo', sans-serif">Cairo (كايرو)</option>
+        <option value="'IBM Plex Sans Arabic', sans-serif">IBM Plex Arabic</option>
+        <option value="'Tajawal', sans-serif">Tajawal (تجوال)</option>
+        <option value="'Amiri', serif">Amiri (أميري)</option>
+        <option value="Arial, sans-serif">Arial</option>
+        <option value="'Times New Roman', serif">Times New Roman</option>
+      </select>
+
+      <select class="tool-select" id="fontSizeSel" title="حجم الخط">
+        <option value="2">12</option>
+        <option value="3" selected>16</option>
+        <option value="4">18</option>
+        <option value="5">24</option>
+        <option value="6">32</option>
+        <option value="7">40</option>
+      </select>
+
+      <select class="tool-select" id="blockFormatSel" title="نمط الفقرة">
+        <option value="p">فقرة عادية</option>
+        <option value="h1">عنوان 1</option>
+        <option value="h2">عنوان 2</option>
+        <option value="h3">عنوان 3</option>
+        <option value="blockquote">اقتباس</option>
+      </select>
+
+      <div class="toolbar-sep"></div>
+
+      <button class="tool-btn" data-cmd="bold" title="عريض"><b>ع</b></button>
+      <button class="tool-btn" data-cmd="italic" title="مائل"><i>م</i></button>
+      <button class="tool-btn" data-cmd="underline" title="تسطير"><u>ت</u></button>
+      <button class="tool-btn" data-cmd="strikeThrough" title="يتوسطه خط"><s>ش</s></button>
+
+      <label class="color-wrap" title="لون النص">
+        <span>أ</span>
+        <input type="color" id="foreColorInp" value="#0f172a" />
+      </label>
+      <label class="color-wrap" title="تظليل النص">
+        <span>🖍</span>
+        <input type="color" id="backColorInp" value="#fef08a" />
+      </label>
+
+      <div class="toolbar-sep"></div>
+
+      <button class="tool-btn" data-cmd="justifyRight" title="محاذاة لليمين">يمين</button>
+      <button class="tool-btn" data-cmd="justifyCenter" title="توسيط">وسط</button>
+      <button class="tool-btn" data-cmd="justifyLeft" title="محاذاة لليسار">يسار</button>
+      <button class="tool-btn" data-cmd="justifyFull" title="ضبط">ضبط</button>
+      <button class="tool-btn" id="dirToggleBtn" title="تبديل اتجاه الفقرة RTL/LTR">RTL⇄LTR</button>
+
+      <div class="toolbar-sep"></div>
+
+      <button class="tool-btn" data-cmd="insertUnorderedList" title="قائمة نقطية">• قائمة</button>
+      <button class="tool-btn" data-cmd="insertOrderedList" title="قائمة مرقمة">1. قائمة</button>
+      <button class="tool-btn" data-cmd="indent" title="زيادة المسافة البادئة">⇥</button>
+      <button class="tool-btn" data-cmd="outdent" title="إنقاص المسافة البادئة">⇤</button>
+
+      <div class="toolbar-sep"></div>
+
+      <button class="tool-btn" id="insertTableBtn" title="إدراج جدول">جدول</button>
+      <button class="tool-btn" id="insertImgBtn" title="إدراج صورة">صورة</button>
+      <input type="file" id="imgInput" accept="image/*" hidden />
+      <button class="tool-btn" data-cmd="insertHorizontalRule" title="خط فاصل">―</button>
+      <button class="tool-btn" data-cmd="removeFormat" title="مسح التنسيق">مسح</button>
+    </div>
+
+    <!-- Search & Replace Bar -->
+    <div class="find-bar" id="findBar">
+      <input type="text" id="findInput" class="find-input" placeholder="ابحث عن..." />
+      <input type="text" id="replaceInput" class="find-input" placeholder="استبدال بـ..." />
+      <button class="btn" id="findNextBtn">بحث</button>
+      <button class="btn" id="replaceOneBtn">استبدال</button>
+      <button class="btn" id="replaceAllBtn">استبدال الكل</button>
+      <span id="findCount" style="font-size:12px;color:var(--muted);"></span>
+      <button class="btn" id="closeFindBtn" style="margin-right:auto;">✕</button>
+    </div>
+
+    <!-- Editor Workspace -->
+    <main class="workspace" id="workspace">
+      <div class="page-wrapper" id="pageWrapper">
+        <div class="page" id="editor" contenteditable="true" spellcheck="true" dir="rtl">
+          <h1>مرحباً بك في معالج النصوص - وورد عربي</h1>
+          <p>يمكنك البدء بالكتابة والتنسيق مباشرة، أو فتح ملفات <strong>Word (.docx)</strong> وملفات <strong>PDF (.pdf)</strong> عبر زر «فتح ملف» أو بالسحب والإفلات فوق هذه الصفحة.</p>
+          <p>يدعم التطبيق الحفظ التلقائي، التصدير المباشر إلى <strong>Word (.docx)</strong> و<strong>PDF (.pdf)</strong>، وضع القراءة المريح مع القراءة الصوتية العربية، والطباعة الاحترافية بمقاس A4.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Status Bar -->
+    <footer class="statusbar">
+      <div class="status-items">
+        <span id="wordCount">الكلمات: 0</span>
+        <span id="charCount">الأحرف: 0</span>
+        <span id="pageEst">الصفحات: 1</span>
+        <span id="readTime">وقت القراءة: أقل من دقيقة</span>
+        <span id="saveState" style="color:var(--success);font-weight:600;">تم الحفظ تلقائياً</span>
+      </div>
+      <div class="zoom-ctrl">
+        <span>التكبير:</span>
+        <input type="range" id="zoomRange" min="50" max="200" step="10" value="100" />
+        <span id="zoomLabel">100%</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Table Modal -->
+  <div class="modal-backdrop" id="tableModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>إدراج جدول</span>
+        <button class="modal-close" data-close-modal="tableModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <label class="field">عدد الصفوف<input type="number" id="tblRows" min="1" max="30" value="3" /></label>
+          <label class="field">عدد الأعمدة<input type="number" id="tblCols" min="1" max="12" value="3" /></label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close-modal="tableModal">إلغاء</button>
+        <button class="btn btn-primary" id="confirmTableBtn">إدراج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Import Modal -->
+  <div class="modal-backdrop" id="pdfImportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>استيراد ملف PDF</span>
+        <button class="modal-close" data-close-modal="pdfImportModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="pdfImportInfo" style="font-size:13.5px;color:#334155;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border);"></div>
+        <label class="radio-card">
+          <input type="radio" name="pdfImportMode" value="text" checked />
+          <div>
+            <strong>استخراج النص للتعديل</strong>
+            <small>يستخرج النصوص والفقرات لتتمكن من تحريرها وإعادة تنسيقها.</small>
+          </div>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="pdfImportMode" value="images" />
+          <div>
+            <strong>استيراد الصفحات كصور عالية الدقة</strong>
+            <small>يحافظ على الشكل الدقيق للجداول والملفات المصوّرة (Scan).</small>
+          </div>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="pdfImportMode" value="both" />
+          <div>
+            <strong>نص + صور الصفحات (مدمج)</strong>
+            <small>يدرج صورة كل صفحة ويتبعها بالنص المستخرج أسفلها.</small>
+          </div>
+        </label>
+        <div class="progress-wrap" id="pdfImportProgress">
+          <span id="pdfImportProgressText" style="font-size:12.5px;font-weight:600;">جاري القراءة...</span>
+          <div class="progress-track"><div class="progress-fill" id="pdfImportProgressBar"></div></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close-modal="pdfImportModal">إلغاء</button>
+        <button class="btn btn-primary" id="startPdfImportBtn">بدء الاستيراد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Export Modal -->
+  <div class="modal-backdrop" id="pdfExportModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>تصدير إلى ملف PDF</span>
+        <button class="modal-close" data-close-modal="pdfExportModal">×</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">اسم الملف
+          <input type="text" id="pdfFileName" value="مستند جديد" />
+        </label>
+        <div class="field-row">
+          <label class="field">اتجاه الصفحة
+            <select id="pdfOrientation">
+              <option value="portrait" selected>عمودي (A4)</option>
+              <option value="landscape">أفقي (A4)</option>
+            </select>
+          </label>
+          <label class="field">الدقة والجودة
+            <select id="pdfScale">
+              <option value="1.5">متوسطة (سريع وحجم صغير)</option>
+              <option value="2" selected>عالية (موصى به)</option>
+              <option value="2.5">فائقة</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">الهوامش (ملم)
+          <select id="pdfMargin">
+            <option value="10">ضيقة (10 مم)</option>
+            <option value="15" selected>قياسية (15 مم)</option>
+            <option value="22">واسعة (22 مم)</option>
+          </select>
+        </label>
+        <div class="export-ready-box" id="pdfReadyBox">
+          <strong>تم إنشاء ملف PDF بنجاح!</strong>
+          <span>إذا لم يبدأ التنزيل تلقائياً في متصفحك، استخدم أحد الأزرار التالية:</span>
+          <div class="export-actions">
+            <a class="btn btn-primary" id="pdfManualDownload" download="document.pdf">تحميل الملف يدوياً</a>
+            <a class="btn" id="pdfPreviewLink" target="_blank" rel="noopener">معاينة / فتح في تبويب جديد</a>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="pdfPrintFallbackBtn" title="ينشئ PDF متجهي بنص قابل للنسخ">PDF عبر الطباعة</button>
+        <button class="btn" data-close-modal="pdfExportModal">إغلاق</button>
+        <button class="btn btn-primary" id="runPdfExportBtn">إنشاء وتحميل PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen PDF Capture Overlay -->
+  <div class="pdf-overlay" id="pdfOverlay">
+    <div class="pdf-overlay-card">
+      <div style="font-size:17px;font-weight:700;margin-bottom:8px;">جاري تجهيز ملف PDF...</div>
+      <div id="pdfOverlayStatus" style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">تحضير الصفحات والخطوط العربية</div>
+      <div class="progress-track"><div class="progress-fill" id="pdfOverlayBar"></div></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'arabic_word_processor_v4';
+      const editor = document.getElementById('editor');
+      const docTitle = document.getElementById('docTitle');
+      const workspace = document.getElementById('workspace');
+      const pageWrapper = document.getElementById('pageWrapper');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      let saveTimer = null;
+      let pendingPdfDoc = null;
+      let pendingPdfFileName = '';
+      let lastPdfBlobUrl = null;
+      let readingFontSize = 18;
+      let speechUtterance = null;
+
+      function showToast(msg, duration = 3000) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+      }
+
+      /* Dynamic Multi-CDN Script Loader */
+      const loadedScripts = {};
+      function loadScriptMulti(name, urls, checkFn) {
+        if (checkFn()) return Promise.resolve();
+        if (loadedScripts[name]) return loadedScripts[name];
+        loadedScripts[name] = new Promise((resolve, reject) => {
+          let idx = 0;
+          function next() {
+            if (checkFn()) return resolve();
+            if (idx >= urls.length) {
+              delete loadedScripts[name];
+              return reject(new Error('تعذر تحميل مكتبة ' + name + '. يرجى التحقق من الاتصال بالإنترنت.'));
+            }
+            const s = document.createElement('script');
+            s.src = urls[idx++];
+            s.async = true;
+            s.onload = () => (checkFn() ? resolve() : next());
+            s.onerror = () => next();
+            document.head.appendChild(s);
+          }
+          next();
+        });
+        return loadedScripts[name];
+      }
+
+      function ensureJSZip() {
+        return loadScriptMulti('JSZip', [
+          'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+          'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+          'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+        ], () => typeof window.JSZip !== 'undefined');
+      }
+
+      function ensureMammoth() {
+        return loadScriptMulti('Mammoth', [
+          'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js',
+          'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js',
+          'https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js'
+        ], () => typeof window.mammoth !== 'undefined');
+      }
+
+      function ensurePdfJs() {
+        return loadScriptMulti('PDF.js', [
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+          'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+          'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+        ], () => typeof window.pdfjsLib !== 'undefined').then(() => {
+          if (window.pdfjsLib && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          }
+        });
+      }
+
+      function ensureHtml2Canvas() {
+        return loadScriptMulti('html2canvas', [
+          'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+          'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+          'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'
+        ], () => typeof window.html2canvas !== 'undefined');
+      }
+
+      function ensureJsPDF() {
+        return loadScriptMulti('jsPDF', [
+          'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+          'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+          'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
+        ], () => !!(window.jspdf && window.jspdf.jsPDF));
+      }
+
+      /* Modals */
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+          document.getElementById('exportMenu').classList.remove('open');
+        }
+      });
+
+      /* Auto-save & Stats */
+      function updateStats() {
+        const text = (editor.innerText || '').trim();
+        const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        const chars = text.length;
+        const pages = Math.max(1, Math.ceil(editor.scrollHeight / 1040));
+        const mins = Math.ceil(words / 180);
+        document.getElementById('wordCount').textContent = 'الكلمات: ' + words;
+        document.getElementById('charCount').textContent = 'الأحرف: ' + chars;
+        document.getElementById('pageEst').textContent = 'الصفحات: ' + pages;
+        document.getElementById('readTime').textContent =
+          words === 0 ? 'وقت القراءة: 0 دقيقة' : (mins <= 1 ? 'وقت القراءة: دقيقة واحدة' : 'وقت القراءة: ' + mins + ' دقائق');
+      }
+
+      function scheduleSave() {
+        document.getElementById('saveState').textContent = 'جاري الحفظ...';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              title: docTitle.value || 'مستند جديد',
+              html: editor.innerHTML
+            }));
+            document.getElementById('saveState').textContent = 'تم الحفظ تلقائياً';
+          } catch (e) {
+            document.getElementById('saveState').textContent = 'المستند كبير جداً للتخزين المحلي';
+          }
+        }, 600);
+      }
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (data.title) docTitle.value = data.title;
+            if (data.html) editor.innerHTML = data.html;
+          }
+        } catch (e) {}
+        updateStats();
+      }
+
+      editor.addEventListener('input', () => { updateStats(); scheduleSave(); });
+      docTitle.addEventListener('input', scheduleSave);
+
+      /* Formatting Controls */
+      function exec(cmd, val = null) {
+        editor.focus();
+        document.execCommand(cmd, false, val);
+        updateStats();
+        scheduleSave();
+      }
+
+      document.getElementById('undoTopBtn').addEventListener('click', () => exec('undo'));
+      document.getElementById('redoTopBtn').addEventListener('click', () => exec('redo'));
+
+      document.querySelectorAll('.tool-btn[data-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => exec(btn.dataset.cmd));
+      });
+
+      document.getElementById('fontFamilySel').addEventListener('change', (e) => exec('fontName', e.target.value));
+      document.getElementById('fontSizeSel').addEventListener('change', (e) => exec('fontSize', e.target.value));
+      document.getElementById('blockFormatSel').addEventListener('change', (e) => exec('formatBlock', '<' + e.target.value + '>'));
+      document.getElementById('foreColorInp').addEventListener('input', (e) => exec('foreColor', e.target.value));
+      document.getElementById('backColorInp').addEventListener('input', (e) => exec('hiliteColor', e.target.value));
+
+      document.getElementById('dirToggleBtn').addEventListener('click', () => {
+        const nextDir = editor.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl';
+        editor.setAttribute('dir', nextDir);
+        showToast(nextDir === 'rtl' ? 'اتجاه المستند: من اليمين إلى اليسار' : 'اتجاه المستند: من اليسار إلى اليمين');
+      });
+
+      /* Insert Table */
+      document.getElementById('insertTableBtn').addEventListener('click', () => openModal('tableModal'));
+      document.getElementById('confirmTableBtn').addEventListener('click', () => {
+        const r = Math.min(30, Math.max(1, parseInt(document.getElementById('tblRows').value, 10) || 3));
+        const c = Math.min(12, Math.max(1, parseInt(document.getElementById('tblCols').value, 10) || 3));
+        let html = '<table><thead><tr>';
+        for (let j = 0; j < c; j++) html += '<th>عنوان ' + (j + 1) + '</th>';
+        html += '</tr></thead><tbody>';
+        for (let i = 1; i < r; i++) {
+          html += '<tr>';
+          for (let j = 0; j < c; j++) html += '<td>&nbsp;</td>';
+          html += '</tr>';
+        }
+        html += '</tbody></table><p><br></p>';
+        exec('insertHTML', html);
+        closeModal('tableModal');
+      });
+
+      /* Insert Image */
+      const imgInput = document.getElementById('imgInput');
+      document.getElementById('insertImgBtn').addEventListener('click', () => imgInput.click());
+      imgInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          exec('insertHTML', '<img src="' + reader.result + '" alt="صورة" /><p><br></p>');
+        };
+        reader.readAsDataURL(file);
+        imgInput.value = '';
+      });
+
+      /* Zoom */
+      const zoomRange = document.getElementById('zoomRange');
+      const zoomLabel = document.getElementById('zoomLabel');
+      zoomRange.addEventListener('input', () => {
+        const z = parseInt(zoomRange.value, 10);
+        zoomLabel.textContent = z + '%';
+        pageWrapper.style.transform = z === 100 ? '' : 'scale(' + (z / 100) + ')';
+      });
+
+      /* New Document */
+      document.getElementById('newBtn').addEventListener('click', () => {
+        if (!confirm('هل تريد إنشاء مستند جديد ومسح المحتوى الحالي؟')) return;
+        docTitle.value = 'مستند جديد';
+        editor.innerHTML = '<p><br></p>';
+        updateStats();
+        scheduleSave();
+        showToast('تم إنشاء مستند جديد');
+      });
+
+      /* Dropdown Menu */
+      const exportMenu = document.getElementById('exportMenu');
+      document.getElementById('exportMenuBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        exportMenu.classList.toggle('open');
+      });
+      document.addEventListener('click', () => exportMenu.classList.remove('open'));
+      exportMenu.querySelectorAll('.dropdown-item').forEach(item => {
+        item.addEventListener('click', () => {
+          exportMenu.classList.remove('open');
+          const type = item.dataset.export;
+          if (type === 'docx') exportDocx();
+          else if (type === 'pdf') openPdfExportModal();
+          else if (type === 'print-pdf') window.print();
+          else if (type === 'html') exportHtml();
+          else if (type === 'txt') exportTxt();
+        });
+      });
+
+      document.getElementById('quickPdfBtn').addEventListener('click', openPdfExportModal);
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+      /* Search & Replace */
+      const findBar = document.getElementById('findBar');
+      const findInput = document.getElementById('findInput');
+      const replaceInput = document.getElementById('replaceInput');
+      document.getElementById('findToggleBtn').addEventListener('click', () => {
+        findBar.classList.toggle('open');
+        if (findBar.classList.contains('open')) findInput.focus();
+      });
+      document.getElementById('closeFindBtn').addEventListener('click', () => findBar.classList.remove('open'));
+
+      document.getElementById('findNextBtn').addEventListener('click', () => {
+        const q = findInput.value;
+        if (!q) return;
+        const found = window.find(q, false, false, true, false, false, false);
+        if (!found) showToast('لم يتم العثور على مزيد من النتائج');
+      });
+
+      document.getElementById('replaceOneBtn').addEventListener('click', () => {
+        const q = findInput.value;
+        const rep = replaceInput.value;
+        if (!q) return;
+        const sel = window.getSelection();
+        if (sel && sel.toString() === q) {
+          document.execCommand('insertText', false, rep);
+        } else if (window.find(q, false, false, true)) {
+          document.execCommand('insertText', false, rep);
+        } else {
+          showToast('النص غير موجود');
+        }
+        updateStats();
+        scheduleSave();
+      });
+
+      document.getElementById('replaceAllBtn').addEventListener('click', () => {
+        const q = findInput.value;
+        if (!q) return;
+        const rep = replaceInput.value;
+        let count = 0;
+        const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(n => {
+          if (n.nodeValue.includes(q)) {
+            const parts = n.nodeValue.split(q);
+            count += parts.length - 1;
+            n.nodeValue = parts.join(rep);
+          }
+        });
+        document.getElementById('findCount').textContent = 'تم استبدال ' + count;
+        showToast('تم استبدال ' + count + ' موضع');
+        updateStats();
+        scheduleSave();
+      });
+
+      /* Reading Mode & Arabic TTS */
+      const readingBar = document.getElementById('readingBar');
+      function setReadingMode(on) {
+        document.body.classList.toggle('reading-mode', on);
+        readingBar.classList.toggle('open', on);
+        editor.setAttribute('contenteditable', on ? 'false' : 'true');
+        if (!on) stopSpeech();
+        if (on) editor.style.fontSize = readingFontSize + 'px';
+        else editor.style.fontSize = '';
+      }
+
+      document.getElementById('readModeBtn').addEventListener('click', () => {
+        setReadingMode(!document.body.classList.contains('reading-mode'));
+      });
+      document.getElementById('exitReadModeBtn').addEventListener('click', () => setReadingMode(false));
+
+      readingBar.querySelectorAll('[data-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          readingBar.querySelectorAll('[data-theme]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.body.classList.remove('theme-light', 'theme-sepia', 'theme-dark');
+          document.body.classList.add('theme-' + btn.dataset.theme);
+        });
+      });
+
+      document.getElementById('readFontInc').addEventListener('click', () => {
+        readingFontSize = Math.min(34, readingFontSize + 2);
+        editor.style.fontSize = readingFontSize + 'px';
+      });
+      document.getElementById('readFontDec').addEventListener('click', () => {
+        readingFontSize = Math.max(13, readingFontSize - 2);
+        editor.style.fontSize = readingFontSize + 'px';
+      });
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+      document.getElementById('ttsPlayBtn').addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) return showToast('المتصفح لا يدعم القراءة الصوتية');
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          return;
+        }
+        stopSpeech();
+        const text = (editor.innerText || '').trim();
+        if (!text) return showToast('لا يوجد نص لقراءته');
+        speechUtterance = new SpeechSynthesisUtterance(text);
+        speechUtterance.lang = 'ar-SA';
+        speechUtterance.rate = parseFloat(document.getElementById('ttsRate').value) || 1;
+        const voices = window.speechSynthesis.getVoices();
+        const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+        if (arVoice) speechUtterance.voice = arVoice;
+        window.speechSynthesis.speak(speechUtterance);
+        showToast('بدأت القراءة الصوتية');
+      });
+      document.getElementById('ttsPauseBtn').addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) return;
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        else if (window.speechSynthesis.speaking) window.speechSynthesis.pause();
+      });
+      document.getElementById('ttsStopBtn').addEventListener('click', () => {
+        stopSpeech();
+        showToast('تم إيقاف القراءة');
+      });
+
+      /* File Open & Drag/Drop */
+      const fileInput = document.getElementById('fileInput');
+      document.getElementById('openBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleIncomingFile(e.target.files[0]);
+        fileInput.value = '';
+      });
+
+      ['dragenter', 'dragover'].forEach(ev => {
+        workspace.addEventListener(ev, (e) => {
+          e.preventDefault();
+          workspace.classList.add('drag-over');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        workspace.addEventListener(ev, (e) => {
+          e.preventDefault();
+          workspace.classList.remove('drag-over');
+        });
+      });
+      workspace.addEventListener('drop', (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleIncomingFile(f);
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      async function handleIncomingFile(file) {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const baseName = file.name.replace(/\.[^.]+$/, '');
+        try {
+          if (ext === 'docx') {
+            await openDocxFile(file, baseName);
+          } else if (ext === 'pdf') {
+            await preparePdfImport(file, baseName);
+          } else if (ext === 'doc') {
+            await openLegacyDocFile(file, baseName);
+          } else if (ext === 'html' || ext === 'htm') {
+            const text = await file.text();
+            const doc = new DOMParser().parseFromString(text, 'text/html');
+            editor.innerHTML = (doc.body && doc.body.innerHTML) ? doc.body.innerHTML : text;
+            docTitle.value = baseName;
+            updateStats(); scheduleSave();
+            showToast('تم فتح ملف HTML بنجاح');
+          } else {
+            const text = await file.text();
+            const html = text.split(/\r?\n/).map(line => '<p>' + (line ? escapeHtml(line) : '<br>') + '</p>').join('');
+            editor.innerHTML = html;
+            docTitle.value = baseName;
+            updateStats(); scheduleSave();
+            showToast('تم فتح الملف النصي بنجاح');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('خطأ في قراءة الملف: ' + (err.message || err), 4500);
+        }
+      }
+
+      /* DOCX Reader (Mammoth + JSZip OOXML Fallback) */
+      async function openDocxFile(file, baseName) {
+        showToast('جاري قراءة ملف Word (.docx)...');
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const isZip = bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B;
+        if (!isZip) {
+          throw new Error('هذا الملف ليس ملف .docx صالحاً (قد يكون ملف .doc قديم تمت إعادة تسميته).');
+        }
+
+        let html = '';
+        try {
+          await ensureMammoth();
+          const res = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+          html = res.value || '';
+        } catch (mammothErr) {
+          console.warn('Mammoth fallback to JSZip OOXML:', mammothErr);
+          html = await parseDocxWithJSZip(buf);
+        }
+
+        if (!html.trim()) html = await parseDocxWithJSZip(buf);
+        editor.innerHTML = html || '<p><br></p>';
+        docTitle.value = baseName;
+        updateStats();
+        scheduleSave();
+        showToast('تم فتح ملف Word (.docx) بنجاح');
+      }
+
+      async function parseDocxWithJSZip(arrayBuffer) {
+        await ensureJSZip();
+        const zip = await window.JSZip.loadAsync(arrayBuffer);
+        const docXmlFile = zip.file('word/document.xml');
+        if (!docXmlFile) throw new Error('ملف .docx لا يحتوي على محتوى نصي قياسي.');
+        const xmlStr = await docXmlFile.async('string');
+        const xmlDoc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+        const paragraphs = xmlDoc.getElementsByTagNameNS('*', 'p');
+        const out = [];
+        for (let i = 0; i < paragraphs.length; i++) {
+          const runs = paragraphs[i].getElementsByTagNameNS('*', 'r');
+          let lineHtml = '';
+          for (let j = 0; j < runs.length; j++) {
+            const texts = runs[j].getElementsByTagNameNS('*', 't');
+            let txt = '';
+            for (let k = 0; k < texts.length; k++) txt += texts[k].textContent || '';
+            if (!txt) continue;
+            let chunk = escapeHtml(txt);
+            const rPr = runs[j].getElementsByTagNameNS('*', 'rPr')[0];
+            if (rPr) {
+              if (rPr.getElementsByTagNameNS('*', 'b').length) chunk = '<strong>' + chunk + '</strong>';
+              if (rPr.getElementsByTagNameNS('*', 'i').length) chunk = '<em>' + chunk + '</em>';
+              if (rPr.getElementsByTagNameNS('*', 'u').length) chunk = '<u>' + chunk + '</u>';
+            }
+            lineHtml += chunk;
+          }
+          out.push('<p>' + (lineHtml || '<br>') + '</p>');
+        }
+        return out.join('');
+      }
+
+      async function openLegacyDocFile(file, baseName) {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const isOle2 = bytes.length >= 4 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+        const isZip = bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B;
+        if (isZip) return openDocxFile(file, baseName);
+        if (isOle2) {
+          alert('هذا ملف Word قديم بصيغة ثنائية (Word 97-2003 .doc).\nلفتحه بكامل التنسيق، يرجى حفظه بصيغة (.docx) في Microsoft Word أو LibreOffice ثم فتحه هنا.');
+          return;
+        }
+        const text = await file.text();
+        if (/<html|<body|<p/i.test(text)) {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          editor.innerHTML = (doc.body && doc.body.innerHTML) ? doc.body.innerHTML : text;
+        } else {
+          editor.innerHTML = text.split(/\r?\n/).map(l => '<p>' + escapeHtml(l) + '</p>').join('');
+        }
+        docTitle.value = baseName;
+        updateStats();
+        scheduleSave();
+        showToast('تم فتح الملف بنجاح');
+      }
+
+      /* PDF Reader (PDF.js) */
+      async function preparePdfImport(file, baseName) {
+        showToast('جاري فحص ملف PDF...');
+        await ensurePdfJs();
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const header = String.fromCharCode(...bytes.slice(0, 5));
+        if (!header.startsWith('%PDF')) {
+          throw new Error('الملف المحدد ليس ملف PDF صالحاً.');
+        }
+
+        let pdf;
+        try {
+          pdf = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+        } catch (err) {
+          if (err && err.name === 'PasswordException') {
+            const pwd = prompt('ملف PDF محمي بكلمة مرور. أدخل كلمة المرور:');
+            if (!pwd) return;
+            pdf = await window.pdfjsLib.getDocument({ data: bytes, password: pwd }).promise;
+          } else {
+            throw new Error('تعذر فتح ملف PDF (قد يكون تالفاً أو غير مدعوم).');
+          }
+        }
+
+        let hasText = false;
+        try {
+          const p1 = await pdf.getPage(1);
+          const tc = await p1.getTextContent();
+          hasText = tc.items && tc.items.some(it => (it.str || '').trim().length > 0);
+        } catch (e) {}
+
+        pendingPdfDoc = pdf;
+        pendingPdfFileName = baseName;
+        document.getElementById('pdfImportInfo').innerHTML =
+          '<strong>الملف:</strong> ' + escapeHtml(file.name) +
+          '<br><strong>عدد الصفحات:</strong> ' + pdf.numPages +
+          '<br><strong>حالة النص:</strong> ' + (hasText ? 'يحتوي على نص قابل للاستخراج والتعديل' : 'ملف مصوّر (يُنصح بالاستيراد كصور عالية الدقة)');
+
+        const modeInput = document.querySelector('input[name="pdfImportMode"][value="' + (hasText ? 'text' : 'images') + '"]');
+        if (modeInput) modeInput.checked = true;
+
+        document.getElementById('pdfImportProgress').classList.remove('open');
+        document.getElementById('pdfImportProgressBar').style.width = '0%';
+        openModal('pdfImportModal');
+      }
+
+      function extractStructuredPdfLines(items) {
+        const lines = [];
+        const tolerance = 4;
+        items.forEach(item => {
+          const str = item.str;
+          if (!str) return;
+          const x = item.transform[4];
+          const y = item.transform[5];
+          const h = Math.abs(item.transform[3]) || item.height || 12;
+          let line = lines.find(l => Math.abs(l.y - y) <= tolerance);
+          if (!line) {
+            line = { y, maxH: h, chunks: [] };
+            lines.push(line);
+          }
+          line.maxH = Math.max(line.maxH, h);
+          line.chunks.push({ x, str });
+        });
+        lines.sort((a, b) => b.y - a.y);
+
+        return lines.map(line => {
+          const fullRaw = line.chunks.map(c => c.str).join(' ');
+          const isArabic = /[\u0600-\u06FF]/.test(fullRaw);
+          line.chunks.sort((a, b) => isArabic ? b.x - a.x : a.x - b.x);
+          const text = line.chunks.map(c => c.str).join(' ').replace(/\s+/g, ' ').trim();
+          if (!text) return '';
+          if (line.maxH >= 18) return '<h2>' + escapeHtml(text) + '</h2>';
+          return '<p>' + escapeHtml(text) + '</p>';
+        }).filter(Boolean).join('');
+      }
+
+      document.getElementById('startPdfImportBtn').addEventListener('click', async () => {
+        if (!pendingPdfDoc) return;
+        const mode = document.querySelector('input[name="pdfImportMode"]:checked').value;
+        const progWrap = document.getElementById('pdfImportProgress');
+        const progBar = document.getElementById('pdfImportProgressBar');
+        const progText = document.getElementById('pdfImportProgressText');
+        const btn = document.getElementById('startPdfImportBtn');
+
+        btn.disabled = true;
+        progWrap.classList.add('open');
+
+        try {
+          const total = pendingPdfDoc.numPages;
+          const parts = [];
+
+          for (let i = 1; i <= total; i++) {
+            const pct = Math.round(((i - 1) / total) * 100);
+            progBar.style.width = pct + '%';
+            progText.textContent = 'جاري معالجة الصفحة ' + i + ' من ' + total + '...';
+
+            const page = await pendingPdfDoc.getPage(i);
+            if (i > 1) parts.push('<div class="pdf-page-break">— صفحة ' + i + ' —</div>');
+
+            if (mode === 'images' || mode === 'both') {
+              const viewport = page.getViewport({ scale: 1.75 });
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              canvas.width = viewport.width;
+              canvas.height = viewport.height;
+              await page.render({ canvasContext: ctx, viewport }).promise;
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+              parts.push('<p><img src="' + dataUrl + '" alt="صفحة ' + i + '" /></p>');
+            }
+
+            if (mode === 'text' || mode === 'both') {
+              const tc = await page.getTextContent();
+              const htmlChunk = extractStructuredPdfLines(tc.items || []);
+              if (htmlChunk) parts.push(htmlChunk);
+              else if (mode === 'text') parts.push('<p style="color:#64748b;">[صفحة ' + i + ' لا تحتوي على نص قابل للاستخراج]</p>');
+            }
+          }
+
+          progBar.style.width = '100%';
+          editor.innerHTML = parts.join('') || '<p><br></p>';
+          docTitle.value = pendingPdfFileName || 'مستند PDF';
+          updateStats();
+          scheduleSave();
+          closeModal('pdfImportModal');
+          showToast('تم استيراد ملف PDF (' + total + ' صفحة) بنجاح');
+        } catch (err) {
+          console.error(err);
+          showToast('حدث خطأ أثناء استيراد PDF: ' + (err.message || err), 4500);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      /* Export Helpers */
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          a.remove();
+          URL.revokeObjectURL(url);
+        }, 1500);
+      }
+
+      function safeFileName(ext) {
+        const raw = (docTitle.value || 'مستند').trim().replace(/[\\/:*?"<>|]/g, '_');
+        return (raw || 'مستند') + '.' + ext;
+      }
+
+      function exportTxt() {
+        const blob = new Blob([editor.innerText || ''], { type: 'text/plain;charset=utf-8' });
+        downloadBlob(blob, safeFileName('txt'));
+        showToast('تم حفظ الملف النصي (.txt)');
+      }
+
+      function exportHtml() {
+        const title = escapeHtml(docTitle.value || 'مستند');
+        const full = '<!DOCTYPE html><html lang="ar" dir="' + (editor.getAttribute('dir') || 'rtl') +
+          '"><head><meta charset="UTF-8"><title>' + title +
+          '</title><style>body{font-family:Cairo,Tajawal,Arial,sans-serif;max-width:800px;margin:30px auto;padding:20px;line-height:1.85;color:#0f172a}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:8px}img{max-width:100%}</style></head><body>' +
+          editor.innerHTML + '</body></html>';
+        const blob = new Blob([full], { type: 'text/html;charset=utf-8' });
+        downloadBlob(blob, safeFileName('html'));
+        showToast('تم حفظ صفحة الويب (.html)');
+      }
+
+      /* Real OOXML (.docx) Exporter via JSZip */
+      function xmlEsc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function rgbToHex(color) {
+        if (!color) return null;
+        if (color.startsWith('#')) return color.slice(1).toUpperCase();
+        const m = color.match(/\d+/g);
+        if (!m || m.length < 3) return null;
+        return m.slice(0, 3).map(n => parseInt(n, 10).toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+
+      async function exportDocx() {
+        try {
+          showToast('جاري إنشاء ملف Word (.docx)...');
+          await ensureJSZip();
+          const zip = new window.JSZip();
+          const isRtl = (editor.getAttribute('dir') || 'rtl') === 'rtl';
+
+          const images = [];
+          let imgCounter = 0;
+
+          function collectRuns(node, style = {}) {
+            let xml = '';
+            if (node.nodeType === Node.TEXT_NODE) {
+              const txt = node.nodeValue;
+              if (!txt) return '';
+              let rPr = '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>';
+              if (isRtl) rPr += '<w:rtl/>';
+              if (style.bold) rPr += '<w:b/><w:bCs/>';
+              if (style.italic) rPr += '<w:i/><w:iCs/>';
+              if (style.underline) rPr += '<w:u w:val="single"/>';
+              if (style.strike) rPr += '<w:strike/>';
+              if (style.color) rPr += '<w:color w:val="' + style.color + '"/>';
+              if (style.size) rPr += '<w:sz w:val="' + style.size + '"/><w:szCs w:val="' + style.size + '"/>';
+              rPr += '</w:rPr>';
+              return '<w:r>' + rPr + '<w:t xml:space="preserve">' + xmlEsc(txt) + '</w:t></w:r>';
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) return '';
+            const tag = node.tagName.toLowerCase();
+            if (tag === 'br') return '<w:r><w:br/></w:r>';
+            if (tag === 'img' && node.src && node.src.startsWith('data:image/')) {
+              const match = node.src.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+              if (match) {
+                imgCounter++;
+                const ext = match[1].toLowerCase() === 'jpg' ? 'jpeg' : match[1].toLowerCase();
+                const rId = 'rIdImg' + imgCounter;
+                const fileName = 'image' + imgCounter + '.' + ext;
+                images.push({ rId, fileName, ext, base64: match[2] });
+                const cx = Math.min(5400000, Math.round((node.naturalWidth || 420) * 9525));
+                const cy = Math.min(6800000, Math.round((node.naturalHeight || 300) * 9525));
+                return '<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">' +
+                  '<wp:extent cx="' + cx + '" cy="' + cy + '"/>' +
+                  '<wp:docPr id="' + imgCounter + '" name="Picture ' + imgCounter + '"/>' +
+                  '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+                  '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+                  '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+                  '<pic:nvPicPr><pic:cNvPr id="' + imgCounter + '" name="' + fileName + '"/><pic:cNvPicPr/></pic:nvPicPr>' +
+                  '<pic:blipFill><a:blip r:embed="' + rId + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+                  '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+                  '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+              }
+            }
+
+            const next = { ...style };
+            if (tag === 'b' || tag === 'strong') next.bold = true;
+            if (tag === 'i' || tag === 'em') next.italic = true;
+            if (tag === 'u') next.underline = true;
+            if (tag === 's' || tag === 'strike') next.strike = true;
+            if (node.style && node.style.color) {
+              const hex = rgbToHex(node.style.color);
+              if (hex) next.color = hex;
+            }
+            if (node.getAttribute && node.getAttribute('color')) {
+              const hex = rgbToHex(node.getAttribute('color'));
+              if (hex) next.color = hex;
+            }
+            for (const child of node.childNodes) xml += collectRuns(child, next);
+            return xml;
+          }
+
+          function makeParagraph(runsXml, opts = {}) {
+            let pPr = '<w:pPr>';
+            if (isRtl) pPr += '<w:bidi/>';
+            const jc = opts.align || (isRtl ? 'right' : 'left');
+            pPr += '<w:jc w:val="' + jc + '"/>';
+            pPr += '<w:spacing w:after="140" w:line="320" w:lineRule="auto"/>';
+            pPr += '</w:pPr>';
+            return '<w:p>' + pPr + runsXml + '</w:p>';
+          }
+
+          function nodeToOoxml(node) {
+            if (node.nodeType === Node.TEXT_NODE) {
+              const t = node.nodeValue.trim();
+              return t ? makeParagraph(collectRuns(node, { size: 24 })) : '';
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) return '';
+            const tag = node.tagName.toLowerCase();
+            if (node.classList && node.classList.contains('pdf-page-break')) {
+              return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+            }
+
+            const alignMap = { right: 'right', left: 'left', center: 'center', justify: 'both' };
+            const align = alignMap[(node.style && node.style.textAlign) || ''];
+
+            if (tag === 'h1') return makeParagraph(collectRuns(node, { bold: true, size: 38 }), { align });
+            if (tag === 'h2') return makeParagraph(collectRuns(node, { bold: true, size: 32 }), { align });
+            if (tag === 'h3') return makeParagraph(collectRuns(node, { bold: true, size: 28 }), { align });
+            if (tag === 'p' || tag === 'div' || tag === 'blockquote') {
+              return makeParagraph(collectRuns(node, { size: 24 }), { align });
+            }
+            if (tag === 'ul' || tag === 'ol') {
+              let idx = 1;
+              let out = '';
+              node.querySelectorAll(':scope > li').forEach(li => {
+                const prefix = tag === 'ol' ? (idx++) + '. ' : '• ';
+                const pRun = '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' +
+                  (isRtl ? '<w:rtl/>' : '') + '<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">' +
+                  xmlEsc(prefix) + '</w:t></w:r>';
+                out += makeParagraph(pRun + collectRuns(li, { size: 24 }), { align });
+              });
+              return out;
+            }
+            if (tag === 'table') {
+              let tbl = '<w:tbl><w:tblPr>' + (isRtl ? '<w:bidiVisual/>' : '') +
+                '<w:tblW w:w="5000" w:type="pct"/>' +
+                '<w:tblBorders><w:top w:val="single" w:sz="4" w:color="CBD5E1"/><w:left w:val="single" w:sz="4" w:color="CBD5E1"/>' +
+                '<w:bottom w:val="single" w:sz="4" w:color="CBD5E1"/><w:right w:val="single" w:sz="4" w:color="CBD5E1"/>' +
+                '<w:insideH w:val="single" w:sz="4" w:color="CBD5E1"/><w:insideV w:val="single" w:sz="4" w:color="CBD5E1"/></w:tblBorders></w:tblPr>';
+              node.querySelectorAll('tr').forEach(tr => {
+                tbl += '<w:tr>';
+                tr.querySelectorAll('th, td').forEach(cell => {
+                  const isHead = cell.tagName.toLowerCase() === 'th';
+                  tbl += '<w:tc><w:tcPr>' + (isHead ? '<w:shd w:val="clear" w:fill="F1F5F9"/>' : '') + '</w:tcPr>' +
+                    makeParagraph(collectRuns(cell, { bold: isHead, size: 22 })) + '</w:tc>';
+                });
+                tbl += '</w:tr>';
+              });
+              tbl += '</w:tbl>';
+              return tbl;
+            }
+            if (tag === 'hr') {
+              return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="CBD5E1"/></w:pBdr></w:pPr></w:p>';
+            }
+            return makeParagraph(collectRuns(node, { size: 24 }), { align });
+          }
+
+          let bodyXml = '';
+          for (const child of editor.childNodes) bodyXml += nodeToOoxml(child);
+          if (!bodyXml) bodyXml = makeParagraph('');
+
+          const docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+            '<w:body>' + bodyXml +
+            '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/>' +
+            (isRtl ? '<w:bidi/>' : '') + '</w:sectPr></w:body></w:document>';
+
+          const extraTypes = new Set(images.map(i => i.ext));
+          let typesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+            '<Default Extension="xml" ContentType="application/xml"/>';
+          extraTypes.forEach(ext => {
+            typesXml += '<Default Extension="' + ext + '" ContentType="image/' + ext + '"/>';
+          });
+          typesXml += '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+
+          const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+
+          let docRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+          images.forEach(img => {
+            docRels += '<Relationship Id="' + img.rId + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + img.fileName + '"/>';
+            zip.file('word/media/' + img.fileName, img.base64, { base64: true });
+          });
+          docRels += '</Relationships>';
+
+          zip.file('[Content_Types].xml', typesXml);
+          zip.file('_rels/.rels', rootRels);
+          zip.file('word/document.xml', docXml);
+          zip.file('word/_rels/document.xml.rels', docRels);
+
+          const blob = await zip.generateAsync({
+            type: 'blob',
+            mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          });
+          downloadBlob(blob, safeFileName('docx'));
+          showToast('تم تصدير ملف Word (.docx) بنجاح');
+        } catch (err) {
+          console.error(err);
+          showToast('فشل تصدير DOCX: ' + (err.message || err), 4500);
+        }
+      }
+
+      /* Robust Page-by-Page PDF Exporter (jsPDF + html2canvas) */
+      function openPdfExportModal() {
+        document.getElementById('pdfFileName').value = docTitle.value || 'مستند جديد';
+        document.getElementById('pdfReadyBox').classList.remove('open');
+        openModal('pdfExportModal');
+      }
+
+      document.getElementById('pdfPrintFallbackBtn').addEventListener('click', () => {
+        closeModal('pdfExportModal');
+        setTimeout(() => window.print(), 150);
+      });
+
+      function setOverlay(open, status = '', pct = 0) {
+        const ov = document.getElementById('pdfOverlay');
+        ov.classList.toggle('open', open);
+        if (status) document.getElementById('pdfOverlayStatus').textContent = status;
+        document.getElementById('pdfOverlayBar').style.width = pct + '%';
+      }
+
+      function buildPageSandbox(widthPx, paddingPx, dir) {
+        const host = document.createElement('div');
+        host.style.cssText =
+          'position:fixed;top:0;left:0;z-index:9998;width:' + widthPx + 'px;background:#ffffff;' +
+          'color:#0f172a;padding:' + paddingPx + 'px;box-sizing:border-box;direction:' + dir + ';' +
+          'font-family:' + getComputedStyle(editor).fontFamily + ';font-size:16px;line-height:1.85;' +
+          'letter-spacing:0 !important;word-wrap:break-word;overflow-wrap:anywhere;';
+        return host;
+      }
+
+      function applyPdfContentStyles(root) {
+        root.querySelectorAll('*').forEach(el => {
+          el.style.letterSpacing = '0px';
+          el.style.fontVariantLigatures = 'normal';
+        });
+        root.querySelectorAll('h1').forEach(el => { el.style.fontSize = '26px'; el.style.margin = '0.45em 0 0.3em'; });
+        root.querySelectorAll('h2').forEach(el => { el.style.fontSize = '21px'; el.style.margin = '0.45em 0 0.25em'; });
+        root.querySelectorAll('h3').forEach(el => { el.style.fontSize = '18px'; el.style.margin = '0.4em 0 0.2em'; });
+        root.querySelectorAll('p').forEach(el => { el.style.margin = '0 0 0.65em'; });
+        root.querySelectorAll('table').forEach(el => {
+          el.style.width = '100%';
+          el.style.borderCollapse = 'collapse';
+          el.style.margin = '10px 0';
+        });
+        root.querySelectorAll('th, td').forEach(el => {
+          el.style.border = '1px solid #cbd5e1';
+          el.style.padding = '7px 9px';
+        });
+        root.querySelectorAll('th').forEach(el => { el.style.background = '#f1f5f9'; });
+        root.querySelectorAll('blockquote').forEach(el => {
+          el.style.borderRight = '4px solid #1e40af';
+          el.style.padding = '8px 12px';
+          el.style.background = '#f8fafc';
+          el.style.margin = '8px 0';
+        });
+        root.querySelectorAll('img').forEach(img => {
+          img.style.maxWidth = '100%';
+          img.style.height = 'auto';
+          img.style.display = 'block';
+          img.style.margin = '8px auto';
+        });
+      }
+
+      document.getElementById('runPdfExportBtn').addEventListener('click', async () => {
+        const fileNameRaw = (document.getElementById('pdfFileName').value || 'مستند').trim().replace(/[\\/:*?"<>|]/g, '_');
+        const fileName = (fileNameRaw || 'مستند') + '.pdf';
+        const orientation = document.getElementById('pdfOrientation').value;
+        const scale = parseFloat(document.getElementById('pdfScale').value) || 2;
+        const marginMm = parseFloat(document.getElementById('pdfMargin').value) || 15;
+        const dir = editor.getAttribute('dir') || 'rtl';
+
+        setOverlay(true, 'تحميل محرك PDF والخطوط العربية...', 10);
+
+        let sandbox = null;
+        try {
+          await Promise.all([ensureHtml2Canvas(), ensureJsPDF()]);
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+          const pageWmm = orientation === 'landscape' ? 297 : 210;
+          const pageHmm = orientation === 'landscape' ? 210 : 297;
+          const pxPerMm = 96 / 25.4;
+          const pageWpx = Math.round(pageWmm * pxPerMm);
+          const pageHpx = Math.round(pageHmm * pxPerMm);
+          const padPx = Math.round(marginMm * pxPerMm);
+          const maxContentH = pageHpx - padPx * 2;
+
+          // Collect top-level blocks from editor
+          const sourceClone = editor.cloneNode(true);
+          const blocks = [];
+          Array.from(sourceClone.childNodes).forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+              if (node.nodeValue.trim()) {
+                const p = document.createElement('p');
+                p.textContent = node.nodeValue;
+                blocks.push(p);
+              }
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+              blocks.push(node);
+            }
+          });
+          if (!blocks.length) {
+            const emptyP = document.createElement('p');
+            emptyP.innerHTML = '&nbsp;';
+            blocks.push(emptyP);
+          }
+
+          // Paginate blocks cleanly across A4 pages
+          setOverlay(true, 'تقسيم المستند إلى صفحات A4...', 25);
+          sandbox = buildPageSandbox(pageWpx, padPx, dir);
+          document.body.appendChild(sandbox);
+
+          const pagesHtml = [];
+          let currentBucket = [];
+
+          for (let i = 0; i < blocks.length; i++) {
+            const blk = blocks[i];
+            if (blk.classList && blk.classList.contains('pdf-page-break')) {
+              if (currentBucket.length) {
+                pagesHtml.push(currentBucket);
+                currentBucket = [];
+                sandbox.innerHTML = '';
+              }
+              continue;
+            }
+
+            const cloned = blk.cloneNode(true);
+            sandbox.appendChild(cloned);
+            applyPdfContentStyles(sandbox);
+
+            if (sandbox.scrollHeight - padPx * 2 > maxContentH && currentBucket.length > 0) {
+              sandbox.removeChild(cloned);
+              pagesHtml.push(currentBucket);
+              currentBucket = [blk];
+              sandbox.innerHTML = '';
+              sandbox.appendChild(blk.cloneNode(true));
+              applyPdfContentStyles(sandbox);
+            } else {
+              currentBucket.push(blk);
+            }
+          }
+          if (currentBucket.length) pagesHtml.push(currentBucket);
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation,
+            unit: 'mm',
+            format: 'a4',
+            compress: true
+          });
+
+          for (let p = 0; p < pagesHtml.length; p++) {
+            const pct = 30 + Math.round(((p + 1) / pagesHtml.length) * 65);
+            setOverlay(true, 'جاري تصوير الصفحة ' + (p + 1) + ' من ' + pagesHtml.length + '...', pct);
+
+            sandbox.innerHTML = '';
+            sandbox.style.height = pageHpx + 'px';
+            sandbox.style.overflow = 'hidden';
+            pagesHtml[p].forEach(b => sandbox.appendChild(b.cloneNode(true)));
+            applyPdfContentStyles(sandbox);
+
+            // Wait for embedded images
+            const imgs = Array.from(sandbox.querySelectorAll('img'));
+            await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
+              img.onload = res; img.onerror = res;
+            })));
+
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+            const canvas = await window.html2canvas(sandbox, {
+              scale,
+              useCORS: true,
+              allowTaint: false,
+              backgroundColor: '#ffffff',
+              width: pageWpx,
+              height: pageHpx,
+              windowWidth: pageWpx,
+              windowHeight: pageHpx,
+              scrollX: 0,
+              scrollY: 0,
+              logging: false
+            });
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.94);
+            if (p > 0) pdf.addPage('a4', orientation);
+            pdf.addImage(imgData, 'JPEG', 0, 0, pageWmm, pageHmm, undefined, 'FAST');
+          }
+
+          setOverlay(true, 'جاري حفظ الملف النهائي...', 98);
+          const pdfBlob = pdf.output('blob');
+          if (lastPdfBlobUrl) URL.revokeObjectURL(lastPdfBlobUrl);
+          lastPdfBlobUrl = URL.createObjectURL(pdfBlob);
+
+          const manualBtn = document.getElementById('pdfManualDownload');
+          const previewBtn = document.getElementById('pdfPreviewLink');
+          manualBtn.href = lastPdfBlobUrl;
+          manualBtn.download = fileName;
+          previewBtn.href = lastPdfBlobUrl;
+          document.getElementById('pdfReadyBox').classList.add('open');
+
+          // Trigger automatic download
+          const a = document.createElement('a');
+          a.href = lastPdfBlobUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => a.remove(), 500);
+
+          setOverlay(false);
+          showToast('تم إنشاء ملف PDF بنجاح (' + pagesHtml.length + ' صفحة)');
+        } catch (err) {
+          console.error(err);
+          setOverlay(false);
+          showToast('تعذر إنشاء PDF تلقائياً: ' + (err.message || err) + ' — يمكنك استخدام خيار PDF عبر الطباعة.', 5500);
+        } finally {
+          if (sandbox && sandbox.parentNode) sandbox.parentNode.removeChild(sandbox);
+        }
+      });
+
+      /* Keyboard Shortcuts */
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          exportDocx();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+          e.preventDefault();
+          window.print();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          findBar.classList.add('open');
+          findInput.focus();
+        }
+      });
+
+      loadSaved();
+    })();
+  </script>
+</body>
+</html>
